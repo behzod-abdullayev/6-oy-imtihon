@@ -6,7 +6,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import swaggerUi from "swagger-ui-express";
 import YAML from "yamljs";
-// Modellarni yuklash (Bog'liqliklar bilan)
+// Modellarni yuklash
 import "./model/main.js";
 import authRouter from "./router/auth.routes.js";
 import errorHandler from "./middleware/error-handler.js";
@@ -16,6 +16,7 @@ import productRouter from "./router/product.routes.js";
 import orderRouter from "./router/order.routes.js";
 import likeRouter from "./router/like.routes.js";
 import sequelize from "./config/config.js";
+import adminRouter from "./router/admin.routes.js";
 dotenv.config();
 const app = express();
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -26,13 +27,14 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
-// Routerlar tartibi (/my_likes muammosi bo'lmasligi uchun)
+// Router
 app.use(likeRouter);
 app.use(authRouter);
 app.use(profileRouter);
 app.use(categoryRouter);
 app.use(productRouter);
 app.use(orderRouter);
+app.use(adminRouter);
 app.use(errorHandler);
 const PORT = process.env.PORT || 4001;
 async function start() {
