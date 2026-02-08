@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from "express";
 import { Like, Product } from "../model/main.js"; 
 import CustomErrorHandler from "../utils/custom-error-handler.js";
 import type { ToggleLikeDto } from "../dto/like.dto.js";
+
 Like.sync({force: false})
 export const toggleLike = async (req: Request, res: Response, next: NextFunction) => {
   try {

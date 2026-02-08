@@ -40,7 +40,7 @@ Product.init({
     },
 }, {
     sequelize,
-    tableName: "product",
+    tableName: "Products",
     timestamps: true,
 });
 //# sourceMappingURL=product.model.js.map

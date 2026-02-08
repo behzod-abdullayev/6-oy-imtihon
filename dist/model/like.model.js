@@ -21,7 +21,7 @@ Like.init({
     },
 }, {
     sequelize,
-    tableName: "likes",
+    tableName: "Likes",
     timestamps: true,
 });
 //# sourceMappingURL=like.model.js.map

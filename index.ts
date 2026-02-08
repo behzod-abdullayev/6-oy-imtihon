@@ -7,7 +7,7 @@ import { fileURLToPath } from "url";
 import swaggerUi from "swagger-ui-express";
 import YAML from "yamljs";
 
-
+// Modellarni yuklash (Bog'liqliklar bilan)
 import "./model/main.js"; 
 
 import authRouter from "./router/auth.routes.js";
@@ -31,7 +31,7 @@ app.use(cookieParser());
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
-// --- ROUTERLAR TARTIBI ---
+// Routerlar tartibi (/my_likes muammosi bo'lmasligi uchun)
 app.use(likeRouter); 
 app.use(authRouter);
 app.use(profileRouter);
@@ -46,7 +46,10 @@ const PORT = process.env.PORT || 4001;
 async function start() {
   try {
     await sequelize.authenticate();
+    console.log("Bazaga ulanish muvaffaqiyatli.");
+    
     await sequelize.sync({ alter: true }); 
+    
     app.listen(PORT, () => {
       console.log(`Server: http://localhost:${PORT}`);
     });

@@ -1,5 +1,6 @@
 import { DataTypes, Model } from "sequelize";
 import sequelize from "../config/config.js";
+
 export class Like extends Model {
   public id!: number;
   public userId!: number;
@@ -24,7 +25,7 @@ Like.init(
   },
   {
     sequelize,
-    tableName: "likes",
+    tableName: "Likes", 
     timestamps: true,
   }
 );

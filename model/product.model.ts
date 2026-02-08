@@ -1,7 +1,6 @@
 import { DataTypes, Model } from "sequelize";
 import sequelize from "../config/config.js";
 
-
 export class Product extends Model {
   declare id: number;
   declare title: string;
@@ -53,7 +52,7 @@ Product.init(
   },
   {
     sequelize,
-    tableName: "product",
+    tableName: "Products",
     timestamps: true,
   }
 );
