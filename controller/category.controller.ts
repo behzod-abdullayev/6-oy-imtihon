@@ -1,0 +1,162 @@
+import type { NextFunction, Request, Response } from "express";
+import { logger } from "../utils/logger.js";
+import { Category } from "../model/category.model.js";
+import CustomErrorHandler from "../utils/custom-error-handler.js";
+import type { CreateCategoryDto, UpdateCategoryDto } from "../dto/category.dto.js";
+import { Product } from "../model/product.model.js";
+import fs from "fs";
+import path from "path";
+
+export const getAllCategories = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const categories = await Category.findAll();
+    res.status(200).json(categories);
+  } catch (error) {
+    logger.error(error);
+    next(error);
+  }
+};
+
+export const getOneCategory = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { id } = req.params;
+
+    const category = await Category.findByPk(id as any);
+
+    if (!category) {
+      return next(CustomErrorHandler.NotFound("bundan nomli categorya mavjud emas"));
+    }
+    const products = await Product.findAll({
+      where: { categoryId: id },
+      attributes: ["title", "image"],
+    });
+
+    res.status(200).json({
+      success: true,
+      category: category,
+      products: products,
+    });
+  } catch (error) {
+    logger.error(error);
+    next(error);
+  }
+};
+
+interface AuthRequest extends Request {
+  user?: {
+    id: number;
+    [key: string]: any;
+  };
+}
+
+export const addCategory = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    if (!req.file) {
+      return next(CustomErrorHandler.BadRequest("Rasm yuklash majburiy!"));
+    }
+
+    const { title, description, ...attributes }: CreateCategoryDto = req.body;
+
+    const imagePath = req.file.path.replace(/\\/g, "/");
+
+    const newCategory = await Category.create({
+      title,
+      image: imagePath,
+      description,
+      attributes
+    });
+
+    res.status(201).json({
+      success: true,
+      message: "Kategoriya muvaffaqiyatli qo'shildi",
+      data: newCategory,
+    });
+
+  } catch (error) {
+    logger.error(error);
+    next(error);
+  }
+};
+
+export const updateCategory = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const { id } = req.params;
+
+    const category = await Category.findByPk(Number(id));
+
+    if (!category) {
+      if (req.file) fs.unlinkSync(req.file.path);
+      return next(CustomErrorHandler.NotFound("Kategoriya topilmadi"));
+    }
+
+    const { title, description }: UpdateCategoryDto = req.body;
+
+    const updateData: any = {};
+    if (title) updateData.title = title;
+    if (description) updateData.description = description;
+
+    if (req.file) {
+      if (category.image) {
+        const oldImgPath = path.join(process.cwd(), category.image);
+        if (fs.existsSync(oldImgPath)) {
+          fs.unlinkSync(oldImgPath);
+        }
+      }
+      updateData.image = `uploads/${req.file.filename}`;
+    }
+
+    await category.update(updateData);
+
+    res.status(200).json({
+      success: true,
+      message: "Kategoriya muvaffaqiyatli yangilandi",
+      data: category,
+    });
+  } catch (error) {
+    if (req.file) fs.unlinkSync(req.file.path);
+    logger.error(error);
+    next(error);
+  }
+};
+
+export const deleteCategory = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { id } = req.params;
+    const categoryId = Number(id);
+
+    const category = await Category.findByPk(categoryId);
+    if (!category) {
+      return next(CustomErrorHandler.NotFound("Kategoriya topilmadi"));
+    }
+
+    const products = await Product.findAll({ where: { categoryId } });
+
+    for (const product of products) {
+      if (product.image) {
+        const productImgPath = path.join(process.cwd(), product.image);
+        if (fs.existsSync(productImgPath)) {
+          fs.unlinkSync(productImgPath);
+        }
+      }
+    }
+
+    await Product.destroy({ where: { categoryId } });
+
+    if (category.image) {
+      const categoryImgPath = path.join(process.cwd(), category.image);
+      if (fs.existsSync(categoryImgPath)) {
+        fs.unlinkSync(categoryImgPath);
+      }
+    }
+
+    await category.destroy();
+
+    res.status(200).json({
+      success: true,
+      message: "Kategoriya va unga tegishli mahsulotlar muvaffaqiyatli o'chirildi",
+    });
+  } catch (error) {
+    logger.error(error);
+    next(error);
+  }
+};

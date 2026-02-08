@@ -1,0 +1,169 @@
+openapi: 3.0.0
+info:
+  title: "6-oy Imtihon API"
+  description: "Mahsulotlar va kategoriyalar boshqaruvi tizimi dokumentatsiyasi"
+  version: "1.0.0"
+
+servers:
+  - url: "http://localhost:3000"
+    description: "Local Development Server"
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+paths:
+  # --- AUTH ---
+  /login:
+    post:
+      summary: "Tizimga kirish"
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email: {type: string, example: "admin@gmail.com"}
+                password: {type: string, example: "12345678"}
+      responses:
+        200:
+          description: "Muvaffaqiyatli"
+
+  # --- PRODUCT ---
+  /get_all_products:
+    get:
+      summary: "Barcha mahsulotlarni olish, qidiruv va sahifalash"
+      tags: [Product]
+      parameters:
+        - name: search
+          in: query
+          description: "Nomi bo'yicha qidirish"
+          schema: {type: string}
+        - name: page
+          in: query
+          description: "Sahifa raqami"
+          schema: {type: integer, default: 1}
+        - name: limit
+          in: query
+          description: "Har bir sahifadagi elementlar soni"
+          schema: {type: integer, default: 10}
+      responses:
+        200:
+          description: "Muvaffaqiyatli"
+
+  /get_one_product/{id}:
+    get:
+      summary: "Bitta mahsulotni olish"
+      tags: [Product]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        200: {description: "Muvaffaqiyatli"}
+
+  /create_product:
+    post:
+      summary: "Yangi mahsulot qo'shish"
+      tags: [Product]
+      security: [{BearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                data:
+                  type: string
+                  example: '{"title": "iPhone 15 Pro", "price": 1200, "categoryId": 1}'
+                image: {type: string, format: binary}
+      responses:
+        201: {description: "Yaratildi"}
+
+  /update_product/{id}:
+    put:
+      summary: "Mahsulotni tahrirlash"
+      tags: [Product]
+      security: [{BearerAuth: []}]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                data:
+                  type: string
+                  example: '{"title": "iPhone 15 Pro Max", "price": 1300}'
+                image: {type: string, format: binary}
+      responses:
+        200: {description: "Yangilandi"}
+
+  /delete_product/{id}:
+    delete:
+      summary: "Mahsulotni o'chirish"
+      tags: [Product]
+      security: [{BearerAuth: []}]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        200: {description: "O'chirildi"}
+
+  # --- CATEGORY ---
+  /get_all_categories:
+    get:
+      summary: "Barcha kategoriyalarni olish"
+      tags: [Category]
+      responses:
+        200: {description: "Muvaffaqiyatli"}
+
+  /create_category:
+    post:
+      summary: "Kategoriya yaratish"
+      tags: [Category]
+      security: [{BearerAuth: []}]
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                data: {type: string, example: '{"title": "Electronics"}'}
+                image: {type: string, format: binary}
+      responses:
+        201: {description: "Yaratildi"}
+
+  /update_category/{id}:
+    put:
+      summary: "Kategoriyani tahrirlash"
+      tags: [Category]
+      security: [{BearerAuth: []}]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                data: {type: string, example: '{"title": "Gadgets"}'}
+                image: {type: string, format: binary}
+      responses:
+        200: {description: "Yangilandi"}
